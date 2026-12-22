@@ -1,14 +1,18 @@
 ---
+import { makeFormat, type Metric } from "../lib/metrics";
+
 interface Point {
 	week_start: string;
-	total_gross: number;
+	value: number;
 	titles: number;
 }
 interface Props {
 	data: Point[];
 	currency: string;
+	metric: Metric;
 }
-const { data, currency } = Astro.props;
+const { data, currency, metric } = Astro.props;
+const fmt = makeFormat(metric, currency);
 
 const W = 640;
 const H = 220;
@@ -20,7 +24,7 @@ const plotW = W - PAD_L - PAD_R;
 const plotH = H - PAD_T - PAD_B;
 const TICKS = 4;
 
-const values = data.map((d) => d.total_gross);
+const values = data.map((d) => d.value);
 const rawMax = Math.max(...values, 1);
 const min = 0;
 
@@ -29,24 +33,9 @@ const mag = 10 ** Math.floor(Math.log10(rawMax / TICKS));
 const step = ([1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10].find((m) => m * mag * TICKS >= rawMax) ?? 10) * mag;
 const max = step * TICKS;
 
-const money = new Intl.NumberFormat("it-IT", {
-	style: "currency",
-	currency,
-	maximumFractionDigits: 0,
-});
-const symbol = money.formatToParts(0).find((p) => p.type === "currency")?.value ?? currency;
-const oneDecimal = new Intl.NumberFormat("it-IT", { maximumFractionDigits: 1 });
 const signedPct = new Intl.NumberFormat("it-IT", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
 const dateFmt = new Intl.DateTimeFormat("it-IT", { day: "2-digit", month: "short" });
 const longDateFmt = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" });
-
-/** Importo abbreviato per assi ed etichette: 11,4 M€, 350 k€ */
-function short(v: number): string {
-	if (v === 0) return "0";
-	if (v >= 1e6) return `${oneDecimal.format(v / 1e6)} M${symbol}`;
-	if (v >= 1e3) return `${oneDecimal.format(v / 1e3)} k${symbol}`;
-	return `${oneDecimal.format(v)} ${symbol}`;
-}
 
 function x(i: number): number {
 	if (data.length <= 1) return PAD_L + plotW / 2;
@@ -56,7 +45,7 @@ function y(v: number): number {
 	return PAD_T + plotH - ((v - min) / (max - min || 1)) * plotH;
 }
 
-const points = data.map((d, i) => ({ ...d, cx: x(i), cy: y(d.total_gross) }));
+const points = data.map((d, i) => ({ ...d, cx: x(i), cy: y(d.value) }));
 const linePath = points.map((p, i) => `${i === 0 ? "M" : "L"} ${p.cx} ${p.cy}`).join(" ");
 const gridSteps = Array.from({ length: TICKS + 1 }, (_, i) => i / TICKS);
 
@@ -66,13 +55,13 @@ const lastLabelY = last && last.cy < PAD_T + 14 ? last.cy + 24 : (last?.cy ?? 0)
 
 // Dati per il tooltip (letti dallo script più sotto)
 const tipData = points.map((p, i) => {
-	const prev = i > 0 ? points[i - 1].total_gross : 0;
+	const prev = i > 0 ? points[i - 1].value : 0;
 	return {
 		cx: p.cx,
 		cy: p.cy,
 		date: `Settimana del ${longDateFmt.format(new Date(p.week_start))}`,
-		value: money.format(p.total_gross),
-		meta: `${p.titles} titoli${prev > 0 ? ` · ${signedPct.format((p.total_gross - prev) / prev)} sulla settimana prima` : ""}`,
+		value: fmt.full(p.value),
+		meta: `${p.titles} titoli${prev > 0 ? ` · ${signedPct.format((p.value - prev) / prev)} sulla settimana prima` : ""}`,
 	};
 });
 ---
@@ -81,7 +70,7 @@ const tipData = points.map((p, i) => {
 	<svg
 		viewBox={`0 0 ${W} ${H}`}
 		role="group"
-		aria-label="Andamento incassi weekend nelle ultime settimane. Usa le frecce sinistra e destra per scorrere le settimane."
+		aria-label={`Andamento: ${metric.label.toLowerCase()} nelle ultime settimane. Usa le frecce sinistra e destra per scorrere le settimane.`}
 		tabindex="0"
 	>
 		{gridSteps.map((s) => {
@@ -90,7 +79,7 @@ const tipData = points.map((p, i) => {
 				<g>
 					<line x1={PAD_L} x2={W - PAD_R} y1={gy} y2={gy} class="gridline" />
 					<text x={PAD_L - 8} y={gy + 4} class="tick" text-anchor="end">
-						{short(max * s)}
+						{fmt.short(max * s)}
 					</text>
 				</g>
 			);
@@ -108,7 +97,7 @@ const tipData = points.map((p, i) => {
 				<circle cx={last.cx} cy={last.cy} r="11" class="halo" />
 				<circle cx={last.cx} cy={last.cy} r="6" class="dot" />
 				<text x={last.cx} y={lastLabelY} class="last-label" text-anchor="end">
-					{short(last.total_gross)}
+					{fmt.short(last.value)}
 				</text>
 			</g>
 		)}
@@ -134,7 +123,7 @@ const tipData = points.map((p, i) => {
 			<thead>
 				<tr>
 					<th>Settimana</th>
-					<th>Incasso weekend</th>
+					<th>{metric.label}</th>
 					<th>Titoli</th>
 				</tr>
 			</thead>
@@ -142,7 +131,7 @@ const tipData = points.map((p, i) => {
 				{data.map((d) => (
 					<tr>
 						<td>{dateFmt.format(new Date(d.week_start))}</td>
-						<td>{money.format(d.total_gross)}</td>
+						<td>{fmt.full(d.value)}</td>
 						<td>{d.titles}</td>
 					</tr>
 				))}

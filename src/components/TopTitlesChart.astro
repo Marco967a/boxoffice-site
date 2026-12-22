@@ -1,37 +1,36 @@
 ---
+import { makeFormat, type Metric } from "../lib/metrics";
+
 interface Title {
 	rank: number;
 	title: string;
-	weekly_gross: number;
+	value: number;
 	screen_count: number | null;
 }
 interface Props {
 	data: Title[];
 	currency: string;
+	metric: Metric;
 }
-const { data, currency } = Astro.props;
+const { data, currency, metric } = Astro.props;
+const fmt = makeFormat(metric, currency);
 
-const money = new Intl.NumberFormat("it-IT", {
-	style: "currency",
-	currency,
-	maximumFractionDigits: 0,
-});
-const max = Math.max(...data.map((d) => d.weekly_gross), 1);
+const max = Math.max(...data.map((d) => d.value), 1);
 ---
 
 <figure class="viz-root">
-	<ul class="bars" role="img" aria-label="Incassi weekend dei primi titoli in classifica">
+	<ul class="bars" role="img" aria-label={`${metric.label} dei primi titoli in classifica`}>
 		{data.map((d) => {
-			const pct = Math.max((d.weekly_gross / max) * 100, 3);
+			const pct = Math.max((d.value / max) * 100, 3);
 			return (
 				<li>
 					<div class="row-label">
 						<span class="rank">#{d.rank}</span>
 						<span class="title">{d.title}</span>
 					</div>
-					<div class="track" title={`${d.title}: ${money.format(d.weekly_gross)}${d.screen_count ? ` · ${d.screen_count} sale` : ""}`}>
+					<div class="track" title={`${d.title}: ${fmt.full(d.value)}${d.screen_count ? ` · ${d.screen_count} sale` : ""}`}>
 						<div class="bar" style={`width: ${pct}%`}></div>
-						<span class="value">{money.format(d.weekly_gross)}</span>
+						<span class="value">{fmt.full(d.value)}</span>
 					</div>
 				</li>
 			);
@@ -45,7 +44,7 @@ const max = Math.max(...data.map((d) => d.weekly_gross), 1);
 				<tr>
 					<th>#</th>
 					<th>Titolo</th>
-					<th>Incasso weekend</th>
+					<th>{metric.label}</th>
 					<th>Sale</th>
 				</tr>
 			</thead>
@@ -54,7 +53,7 @@ const max = Math.max(...data.map((d) => d.weekly_gross), 1);
 					<tr>
 						<td>{d.rank}</td>
 						<td>{d.title}</td>
-						<td>{money.format(d.weekly_gross)}</td>
+						<td>{fmt.full(d.value)}</td>
 						<td>{d.screen_count ?? "—"}</td>
 					</tr>
 				))}

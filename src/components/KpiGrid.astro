@@ -1,5 +1,5 @@
 ---
-import { computeMetrics, type BoxOfficeData } from "../lib/metrics";
+import { computeMetrics, makeFormat, type BoxOfficeData } from "../lib/metrics";
 
 interface Props {
 	data: BoxOfficeData;
@@ -9,8 +9,11 @@ interface Props {
 const { data, variant = "full" } = Astro.props;
 const m = computeMetrics(data);
 
-const money = new Intl.NumberFormat("it-IT", { style: "currency", currency: data.currency, maximumFractionDigits: 0 });
+const fmt = makeFormat(data.metric, data.currency);
 const int = new Intl.NumberFormat("it-IT");
+// "incasso" / "spettatori": le frasi dei riquadri cambiano con la metrica
+const of = fmt.isMoney ? "dell'incasso" : "degli spettatori";
+const totalOf = fmt.isMoney ? "dell'incasso totale del weekend" : "degli spettatori totali del weekend";
 const pct = new Intl.NumberFormat("it-IT", { style: "percent", maximumFractionDigits: 1 });
 const signedPct = new Intl.NumberFormat("it-IT", { style: "percent", maximumFractionDigits: 1, signDisplay: "exceptZero" });
 const dateFmt = new Intl.DateTimeFormat("it-IT", { day: "numeric", month: "long", year: "numeric" });
@@ -19,23 +22,23 @@ const secondary = [
 	{
 		label: "Titoli in classifica",
 		value: int.format(m.titles),
-		sub: `${money.format(m.avgPerTitle)} di media a titolo`,
+		sub: `${fmt.full(m.avgPerTitle)} di media a titolo`,
 	},
 	{
 		label: `Quota della top ${m.topCount}`,
 		value: pct.format(m.topShare),
-		sub: "dell'incasso totale del weekend",
+		sub: totalOf,
 		bar: m.topShare,
 	},
 	m.leader && {
 		label: "Leader del weekend",
 		value: m.leader.title,
-		sub: `${pct.format(m.leaderShare ?? 0)} dell'incasso${m.leaderGap ? ` · +${money.format(m.leaderGap)} sul #2` : ""}`,
+		sub: `${pct.format(m.leaderShare ?? 0)} ${of}${m.leaderGap ? ` · +${fmt.full(m.leaderGap)} sul #2` : ""}`,
 		small: true,
 	},
 	m.bestPerScreen && {
 		label: "Media per sala (migliore)",
-		value: money.format(m.bestPerScreen.avg),
+		value: fmt.full(m.bestPerScreen.avg),
 		sub: `${m.bestPerScreen.title} · ${int.format(m.bestPerScreen.screen_count ?? 0)} sale`,
 	},
 	variant === "full" && {
@@ -46,7 +49,7 @@ const secondary = [
 	variant === "full" && m.wowPct !== null && {
 		label: "Variazione sulla settimana prima",
 		value: signedPct.format(m.wowPct),
-		sub: "incasso totale del weekend",
+		sub: fmt.isMoney ? "incasso totale del weekend" : "spettatori del weekend",
 		trend: m.wowPct >= 0 ? "up" : "down",
 	},
 ].filter(Boolean) as {
@@ -62,8 +65,8 @@ const shown = variant === "compact" ? secondary.slice(0, 3) : secondary;
 
 <div class="kpi-grid">
 	<div class="hero-tile">
-		<span class="label">Incasso totale weekend</span>
-		<span class="value">{money.format(m.total)}</span>
+		<span class="label">{data.metric.label}</span>
+		<span class="value">{fmt.full(m.total)}</span>
 		<span class="sub">
 			{dateFmt.format(new Date(data.latest_week))}
 			{m.wowPct !== null && (

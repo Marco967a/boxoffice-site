@@ -32,13 +32,13 @@ const generatedFmt = new Intl.DateTimeFormat("it-IT", { dateStyle: "medium", tim
 	</section>
 
 	<section>
-		<h2>Andamento incassi</h2>
-		<TrendChart data={data.weekly_trend} currency={data.currency} />
+		<h2>Andamento: {data.metric.label.toLowerCase()}</h2>
+		<TrendChart data={data.weekly_trend} currency={data.currency} metric={data.metric} />
 	</section>
 
 	<section>
 		<h2>Top titoli — ultima settimana</h2>
-		<TopTitlesChart data={data.top_titles} currency={data.currency} />
+		<TopTitlesChart data={data.top_titles} currency={data.currency} metric={data.metric} />
 	</section>
 
 	<section class="about">

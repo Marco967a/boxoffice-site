@@ -22,7 +22,7 @@ const updatedOn = dateFmt.format(new Date(data.latest_week));
 
 	<section class="kpis">
 		<KpiGrid data={data} variant="compact" />
-		<TrendChart data={data.weekly_trend} currency={data.currency} />
+		<TrendChart data={data.weekly_trend} currency={data.currency} metric={data.metric} />
 		<a class="more" href="/projects/boxoffice">Tutte le metriche e la classifica completa &rarr;</a>
 	</section>
 
