@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-27T10:31:33.969957+00:00",
+  "generated_at": "2026-12-29T11:24:20.609559+00:00",
   "source": "comingsoon",
   "territory": "IT",
   "currency": "EUR",
@@ -9,7 +9,7 @@
     "label": "Spettatori del weekend",
     "unit": "spettatori"
   },
-  "latest_week": "2026-12-17",
+  "latest_week": "2026-12-24",
   "has_quality_warnings": true,
   "note": "Dati aggregati dal box office italiano (fonte: ComingSoon). Alcune settimane storiche possono mancare o presentare piccole anomalie di fonte. Dal 17 dicembre 2026 ComingSoon non pubblica piu' l'incasso del weekend ma gli spettatori: la serie parte da quella settimana e non e' confrontabile con gli incassi precedenti.",
   "weekly_trend": [
@@ -17,38 +17,43 @@
       "week_start": "2026-12-17",
       "value": 2009114,
       "titles": 20
+    },
+    {
+      "week_start": "2026-12-24",
+      "value": 2738910,
+      "titles": 20
     }
   ],
   "top_titles": [
     {
       "rank": 1,
-      "title": "Avengers: Doomsday",
-      "value": 1282224,
-      "screen_count": 560
+      "title": "Bentornati al Sud",
+      "value": 955802,
+      "screen_count": 587
     },
     {
       "rank": 2,
-      "title": "Dune - Parte Tre",
-      "value": 256314,
-      "screen_count": 443
+      "title": "Avengers: Doomsday",
+      "value": 480303,
+      "screen_count": 560
     },
     {
       "rank": 3,
-      "title": "Nella Gioia e nel Dolore",
-      "value": 246574,
-      "screen_count": 519
+      "title": "Jumanji: Open World",
+      "value": 390536,
+      "screen_count": 405
     },
     {
       "rank": 4,
-      "title": "Succederà Questa Notte",
-      "value": 42833,
-      "screen_count": 370
+      "title": "Salute!",
+      "value": 334493,
+      "screen_count": 577
     },
     {
       "rank": 5,
-      "title": "Hexe: Il Regno delle Streghe",
-      "value": 29636,
-      "screen_count": 274
+      "title": "Nella Gioia e nel Dolore",
+      "value": 241634,
+      "screen_count": 569
     }
   ]
 }
