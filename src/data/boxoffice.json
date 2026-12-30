@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "generated_at": "2026-12-29T11:24:20.609559+00:00",
+  "generated_at": "2026-12-30T09:03:02.830728+00:00",
   "source": "comingsoon",
   "territory": "IT",
   "currency": "EUR",
@@ -10,7 +10,7 @@
     "unit": "spettatori"
   },
   "latest_week": "2026-12-24",
-  "has_quality_warnings": true,
+  "has_quality_warnings": false,
   "note": "Dati aggregati dal box office italiano (fonte: ComingSoon). Alcune settimane storiche possono mancare o presentare piccole anomalie di fonte. Dal 17 dicembre 2026 ComingSoon non pubblica piu' l'incasso del weekend ma gli spettatori: la serie parte da quella settimana e non e' confrontabile con gli incassi precedenti.",
   "weekly_trend": [
     {
